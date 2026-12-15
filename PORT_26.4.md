@@ -27,6 +27,14 @@ Fontes: post do Fabric 26.4 e a página "26.3 to 26.4" do Linen (que compilou os
 - `/relics` é remontado conforme a dinâmica: `imdd`/`entregues`/`sortear`/`liberar` só com IMDD, `cs4` só com CS4.
 - Testar: trocar de dinâmica com `/dinamica` e ver o tab; `/reload`; entrar no mundo depois de reiniciar.
 
+## Parte 2c — erros do primeiro build real (CI) corrigidos
+Build do GitHub Actions deu 17 erros. O que o compilador aceitou de verdade (Perms, StringArgument, IntegerArgument, serverOnly com 3 parâmetros, ClientRegs, DragonGlint) não apareceu entre os erros.
+- `Commands#getDispatcher()` não existe mais no 26.4 -> `commands.performPrefixedCommand(source, comando)` (já era usado no Seasons). Trocado em SpawnState (2x), SpearRelic, StomperVault, Expurgo, Cs4Abilities, Cs4Players. Obs.: ele não lança exceção; erros do comando vão para o `source`, então o fallback do `catch` em Cs4Players (tellraw) deixa de rodar.
+- `Mth.clamp(double,int,int)` sumiu -> `Math.clamp` (RelicAbilities). Mesma troca que o Meteor Client fez no 26.4.
+- `Screen#addRenderableOnly` sumiu -> `addRenderableWidget` (DynamicScreen, 2x).
+- `net.minecraft.commands.synchronization.SuggestionProviders` não existe mais. O pacote novo NÃO foi confirmado (o `SuggestionContext` está em `net.minecraft.commands.suggestions`). `dynamic/ServerSuggest` acha a classe por nome (4 pacotes candidatos) e chama `serverOnly` por reflexão. Quando souber o pacote certo, troque por import direto.
+- F3 (ImddClient): `DebugScreenDisplayer.addToGroup` agora pede `DebugGroup` -> usei `addLine` (2 linhas). `debugEntries.setStatus` agora pede `ResourceKey<DebugScreenEntry>` -> `ClientRegs.key("DEBUG_SCREEN_ENTRY", MARCA)`.
+
 ## Parte 3 — cliente (FEITA, NÃO compilada)
 Fontes: post do Fabric 26.4, página "26.3 to 26.4" do Linen, PR do NeoForge sobre client registries.
 - `DynamicScreen`: não precisou de mudança. Ele só usa widgets (`Button`, `StringWidget`) e não sobrescreve `extractRenderState`/`extractBackground`, então a mudança para `GuiGraphicsExtractor` não o atinge.
