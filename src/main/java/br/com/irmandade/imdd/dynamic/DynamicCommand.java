@@ -10,7 +10,6 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -33,7 +32,7 @@ public final class DynamicCommand {
 
     // 26.4: .suggests com lambda/method reference crasha ao carregar o mundo; serverOnly resolve a sugestão no servidor.
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_IDS =
-            SuggestionProviders.serverOnly((server, ctx, builder) -> suggestIds(builder));
+            br.com.irmandade.imdd.dynamic.ServerSuggest.serverOnly((server, builder) -> suggestIds(builder));
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("dinamica")

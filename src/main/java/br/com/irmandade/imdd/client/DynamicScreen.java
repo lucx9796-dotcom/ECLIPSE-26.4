@@ -60,7 +60,7 @@ public class DynamicScreen extends Screen {
 
         StringWidget credit = new StringWidget(colored("By:LucxBR_", MAGENTA), this.font);
         credit.setPosition(this.width - credit.getWidth() - 6, this.height - 14);
-        this.addRenderableOnly(credit);
+        this.addRenderableWidget(credit);
     }
 
     private void initSeries(int cx) {
@@ -117,7 +117,7 @@ public class DynamicScreen extends Screen {
     private int text(Component c, int cx, int y) {
         StringWidget w = new StringWidget(c, this.font);
         w.setPosition(cx - w.getWidth() / 2, y);
-        this.addRenderableOnly(w);
+        this.addRenderableWidget(w);
         return y + 9;
     }
 

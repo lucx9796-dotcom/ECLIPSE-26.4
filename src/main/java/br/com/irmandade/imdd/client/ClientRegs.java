@@ -2,6 +2,7 @@ package br.com.irmandade.imdd.client;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 /**
  * 26.4: os mapas do cliente (special model renderers, entradas do F3, ...) viraram registros em BuiltInClientRegistries.
@@ -18,9 +19,9 @@ final class ClientRegs {
 
     private ClientRegs() {}
 
-    /** Registra {@code value} em BuiltInClientRegistries.{field} (ex.: "SPECIAL_MODEL_RENDERER_TYPE"). */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    static <T> T register(String field, Identifier id, T value) {
+    /** Acha o registro BuiltInClientRegistries.{field} (ex.: "DEBUG_SCREEN_ENTRY"). */
+    @SuppressWarnings("rawtypes")
+    private static Registry registry(String field) {
         for (String name : CANDIDATES) {
             Class<?> holder;
             try {
@@ -29,12 +30,23 @@ final class ClientRegs {
                 continue;
             }
             try {
-                Registry registry = (Registry) holder.getField(field).get(null);
-                return (T) Registry.register(registry, id, value);
+                return (Registry) holder.getField(field).get(null);
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException("BuiltInClientRegistries." + field + " não encontrado em " + name, e);
             }
         }
         throw new IllegalStateException("BuiltInClientRegistries não achada (tentei " + String.join(", ", CANDIDATES) + ")");
+    }
+
+    /** Registra {@code value} em BuiltInClientRegistries.{field} (ex.: "SPECIAL_MODEL_RENDERER_TYPE"). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static <T> T register(String field, Identifier id, T value) {
+        return (T) Registry.register(registry(field), id, value);
+    }
+
+    /** ResourceKey de {@code id} no registro {field} (no 26.4 várias APIs pedem ResourceKey em vez de Identifier). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static <T> ResourceKey<T> key(String field, Identifier id) {
+        return (ResourceKey<T>) ResourceKey.create(registry(field).key(), id);
     }
 }

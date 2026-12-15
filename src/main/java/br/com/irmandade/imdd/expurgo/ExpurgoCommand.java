@@ -8,7 +8,6 @@ import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.synchronization.SuggestionProviders;
 
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
@@ -27,12 +26,12 @@ import net.minecraft.server.level.ServerPlayer;
 public final class ExpurgoCommand {
     private ExpurgoCommand() {}
 
-    // 26.4: .suggests não aceita lambda solta (crasha ao carregar o mundo); com dados do servidor usa-se SuggestionProviders.serverOnly.
-    private static final SuggestionProvider<CommandSourceStack> ONLINE_NAMES = SuggestionProviders.serverOnly(
-            (server, ctx, builder) -> suggest(
+    // 26.4: .suggests não aceita lambda solta (crasha ao carregar o mundo); com dados do servidor usa-se SuggestionProviders.serverOnly (via ServerSuggest).
+    private static final SuggestionProvider<CommandSourceStack> ONLINE_NAMES = br.com.irmandade.imdd.dynamic.ServerSuggest.serverOnly(
+            (server, builder) -> suggest(
                     server.getPlayerList().getPlayers().stream().map(p -> p.getName().getString()).toList(), builder));
-    private static final SuggestionProvider<CommandSourceStack> ACTIVATORS = SuggestionProviders.serverOnly(
-            (server, ctx, builder) -> suggest(Expurgo.activators().values(), builder));
+    private static final SuggestionProvider<CommandSourceStack> ACTIVATORS = br.com.irmandade.imdd.dynamic.ServerSuggest.serverOnly(
+            (server, builder) -> suggest(Expurgo.activators().values(), builder));
 
     private static CompletableFuture<Suggestions> suggest(Iterable<String> options, SuggestionsBuilder builder) {
         String typed = builder.getRemaining().toLowerCase(Locale.ROOT);

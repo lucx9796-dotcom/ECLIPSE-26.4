@@ -12,13 +12,13 @@ import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 /** Cliente: a marca d'água é uma entrada do F3 (imdd:marca_dagua), configurável no F3+F6. */
 public class ImddClient implements ClientModInitializer {
@@ -58,7 +58,8 @@ public class ImddClient implements ClientModInitializer {
         ClientRegs.register("DEBUG_SCREEN_ENTRY", MARCA, new DebugScreenEntry() {
             @Override
             public void display(DebugScreenDisplayer lines, Level level, LevelChunk clientChunk, LevelChunk serverChunk) {
-                lines.addToGroup(MARCA, List.of(LINE1, LINE2));
+                lines.addLine(LINE1);   // 26.4: addToGroup agora pede um DebugGroup (enum fechado); addLine segue igual
+                lines.addLine(LINE2);
             }
 
             @Override
@@ -69,7 +70,8 @@ public class ImddClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
             Path flag = FabricLoader.getInstance().getConfigDir().resolve("imdd/marca_dagua_f3.flag");
             if (Files.exists(flag)) return;
-            client.debugEntries.setStatus(MARCA, DebugScreenEntryStatus.IN_OVERLAY);
+            ResourceKey<DebugScreenEntry> key = ClientRegs.key("DEBUG_SCREEN_ENTRY", MARCA);   // 26.4: setStatus pede ResourceKey
+            client.debugEntries.setStatus(key, DebugScreenEntryStatus.IN_OVERLAY);
             try {
                 Files.createDirectories(flag.getParent());
                 Files.createFile(flag);
